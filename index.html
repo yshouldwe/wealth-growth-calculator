@@ -1,217 +1,207 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1220">
-  <meta name="description" content="Estimate how your investment could grow over time with this interactive wealth simulator.">
-  <title>Wealth Simulator | Wealth Growth Calculator</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-synthesis: none;
-      text-rendering: optimizeLegibility;
-      --bg: #0b1220;
-      --panel: #121d30;
-      --panel-raised: #172338;
-      --line: #2a3a52;
-      --muted: #9aabc2;
-      --text: #f4f7fb;
-      --blue: #76aaff;
-      --green: #64e6a2;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flexible Wealth Simulator</title>
 
-    * { box-sizing: border-box; }
-    body {
-      min-width: 320px;
-      min-height: 100vh;
-      margin: 0;
-      padding: 48px 20px;
-      color: var(--text);
-      background: radial-gradient(ellipse at 50% -20%, #1c3150 0, var(--bg) 58%);
-    }
-    .container { width: min(100%, 720px); margin: 0 auto; }
-    .eyebrow {
-      margin: 0 0 10px;
-      color: var(--blue);
-      font-size: .75rem;
-      font-weight: 750;
-      letter-spacing: .16em;
-      text-align: center;
-      text-transform: uppercase;
-    }
-    h1 { margin: 0; font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -.045em; text-align: center; }
-    .intro { max-width: 480px; margin: 12px auto 28px; color: var(--muted); line-height: 1.65; text-align: center; }
-    .card {
-      padding: clamp(20px, 5vw, 34px);
-      border: 1px solid rgba(148, 174, 207, .13);
-      border-radius: 22px;
-      background: linear-gradient(155deg, rgba(23, 35, 56, .98), rgba(15, 26, 43, .98));
-      box-shadow: 0 26px 70px rgba(0, 0, 0, .28);
-    }
-    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; }
-    .field label { display: block; margin-bottom: 9px; color: #d3deec; font-size: .92rem; font-weight: 600; }
-    .field input[type="number"] {
-      width: 100%; min-height: 48px; padding: 11px 13px;
-      border: 1px solid #3b4d67; border-radius: 10px;
-      outline: none; background: #0b1423; color: var(--text); font: inherit;
-      transition: border-color .16s, box-shadow .16s;
-    }
-    input:focus-visible { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(118, 170, 255, .18); }
-    .range-field { grid-column: 1 / -1; }
-    .range-heading { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-    .range-heading output { color: var(--blue); font-size: 1rem; font-weight: 750; }
-    input[type="range"] { width: 100%; margin: 9px 0 0; accent-color: var(--blue); }
-    .range-labels { display: flex; justify-content: space-between; margin-top: 5px; color: #8193aa; font-size: .78rem; }
-    .result {
-      margin-top: 28px; padding: 22px;
-      border: 1px solid rgba(118, 170, 255, .2); border-radius: 16px;
-      background: linear-gradient(135deg, rgba(10, 20, 35, .9), rgba(14, 29, 47, .9));
-    }
-    .result-caption { margin: 0; color: var(--muted); font-size: .88rem; }
-    .big { margin: 5px 0 18px; color: var(--green); font-size: clamp(2rem, 7vw, 2.8rem); font-weight: 780; letter-spacing: -.04em; overflow-wrap: anywhere; }
-    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--line); }
-    .metric { min-width: 0; padding: 13px 14px; background: #101b2c; }
-    .metric span { display: block; color: var(--muted); font-size: .8rem; }
-    .metric strong { display: block; margin-top: 5px; font-size: .98rem; overflow-wrap: anywhere; }
-    .table-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 28px 0 10px; }
-    h2 { margin: 0; font-size: 1.1rem; }
-    .table-heading span { color: var(--muted); font-size: .8rem; }
-    .table-wrap { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: right; }
-    th { position: sticky; top: 0; color: #cbd7e7; background: #16243a; font-size: .78rem; font-weight: 650; }
-    td { color: #e7eef8; font-size: .9rem; font-variant-numeric: tabular-nums; }
-    th:first-child, td:first-child { text-align: left; }
-    tbody tr:last-child td { border-bottom: 0; }
-    .note { margin: 14px 0 0; color: #8293aa; font-size: .78rem; line-height: 1.5; }
-    .error { min-height: 1.3em; margin: 12px 0 0; color: #ff9a9a; font-size: .85rem; }
-    @media (max-width: 540px) {
-      body { padding: 28px 14px; }
-      .fields { grid-template-columns: 1fr; gap: 18px; }
-      .range-field { grid-column: auto; }
-      .result { padding: 18px; }
-      .metric { padding: 12px; }
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;background:#101827;color:white;
+ font-family:Arial,sans-serif;
+}
+.main{
+ max-width:650px;margin:auto;background:#1d293b;
+ padding:25px;border-radius:16px;
+}
+h1{text-align:center;color:#60a5fa}
+.subtitle{text-align:center;color:#94a3b8}
+label{display:block;margin-top:20px;color:#cbd5e1}
+input{
+ width:100%;padding:12px;margin-top:8px;
+ background:#101827;color:white;border:1px solid #526078;
+ border-radius:8px;font-size:16px;
+}
+input[type=range]{accent-color:#60a5fa}
+.result{
+ background:#101827;padding:20px;margin-top:25px;
+ border-radius:12px;
+}
+.big{font-size:30px;color:#4ade80;font-weight:bold;overflow-wrap:anywhere}
+.row{display:flex;justify-content:space-between;gap:10px;margin:15px 0}
+.row strong{text-align:right}
+.payment-list{margin-top:20px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.payment{
+ background:#101827;padding:12px;border-radius:8px;
+ display:flex;align-items:center;gap:10px;
+}
+.payment input{width:auto;margin:0;accent-color:#4ade80}
+.payment label{margin:0;cursor:pointer}
+table{width:100%;margin-top:20px;border-collapse:collapse}
+td,th{padding:11px 4px;border-bottom:1px solid #40516a;text-align:right}
+td:first-child,th:first-child{text-align:left}
+.paid{color:#4ade80}
+.missed{color:#f87171}
+@media(max-width:480px){
+ body{padding:10px}
+ .main{padding:18px}
+ .payment-list{grid-template-columns:1fr}
+}
+</style>
 </head>
+
 <body>
-  <main class="container">
-    <p class="eyebrow">Plan with a clearer picture</p>
-    <h1>Wealth Simulator</h1>
-    <p class="intro">See how an initial investment may grow over time. Adjust the assumptions to explore a horizon of up to 100 years.</p>
+<div class="main">
 
-    <section class="card" aria-label="Investment calculator">
-      <div class="fields">
-        <div class="field">
-          <label for="income">Initial investment (₹)</label>
-          <input type="number" id="income" value="100000" min="0" step="1000" inputmode="decimal">
-        </div>
-        <div class="field">
-          <label for="rate">Annual interest rate (%)</label>
-          <input type="number" id="rate" value="15" min="0" step="0.1" inputmode="decimal">
-        </div>
-        <div class="field">
-          <label for="investYears">Investment period (years, max 5)</label>
-          <input type="number" id="investYears" value="5" min="1" max="5" step="1" inputmode="numeric">
-        </div>
-        <div class="field range-field">
-          <div class="range-heading">
-            <label for="targetYear">Year to view</label>
-            <output id="yearLabel" for="targetYear">20</output>
-          </div>
-          <input type="range" id="targetYear" min="1" max="100" value="20">
-          <div class="range-labels" aria-hidden="true"><span>Year 1</span><span>Year 100</span></div>
-        </div>
-      </div>
+<h1>💰 Flexible Wealth Simulator</h1>
+<p class="subtitle">Invest every year, skip payments and resume whenever you want.</p>
 
-      <section class="result" aria-live="polite" aria-label="Investment projection">
-        <p class="result-caption">Projected amount at selected year</p>
-        <div class="big" id="final">₹0</div>
-        <div class="metrics">
-          <div class="metric"><span>Initial investment</span><strong id="initial">₹0</strong></div>
-          <div class="metric"><span>Total interest earned</span><strong id="earned">₹0</strong></div>
-          <div class="metric"><span>Investment period</span><strong id="stopped">5 years</strong></div>
-          <div class="metric"><span>Interest growth period</span><strong id="growth">15 years</strong></div>
-        </div>
-      </section>
-      <p class="error" id="error" role="status"></p>
+<label for="p">Fixed Investment Amount Every Year (₹)</label>
+<input type="number" id="p" value="100000" min="0">
 
-      <div class="table-heading">
-        <h2>Year-wise wealth growth</h2>
-        <span>Compounded annually</span>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">Year</th><th scope="col">Amount</th></tr></thead>
-          <tbody id="table"></tbody>
-        </table>
-      </div>
-      <p class="note">Illustrative estimate only. Actual returns vary, and this calculator does not account for taxes, fees, or inflation.</p>
-    </section>
-  </main>
+<label for="r">Annual Interest Rate (%)</label>
+<input type="number" id="r" value="15" min="0" step="0.1">
 
-  <script>
-    const income = document.getElementById("income");
-    const rate = document.getElementById("rate");
-    const investYears = document.getElementById("investYears");
-    const targetYear = document.getElementById("targetYear");
-    const table = document.getElementById("table");
-    const error = document.getElementById("error");
+<label for="d">Maximum Investment Period (1–50 Years)</label>
+<input type="number" id="d" value="10" min="1" max="50">
 
-    function money(value) {
-      return "₹" + value.toLocaleString("en-IN", { maximumFractionDigits: 2 });
-    }
+<h3>Select Your Payment Years</h3>
+<p style="color:#94a3b8;font-size:13px">
+Uncheck any year in which you cannot make the investment.
+You can start paying again in a later year.
+</p>
 
-    function calculate() {
-      const principal = Number(income.value);
-      const annualRate = Number(rate.value);
-      let investmentPeriod = Number(investYears.value);
-      const year = Number(targetYear.value);
+<div class="payment-list" id="payments"></div>
 
-      if (!Number.isFinite(principal) || !Number.isFinite(annualRate) || !Number.isFinite(investmentPeriod) || principal < 0 || annualRate < 0) {
-        error.textContent = "Enter a valid non-negative investment and interest rate.";
-        return;
-      }
+<label for="y">Check Wealth After Year: <strong id="yl">20</strong></label>
+<input type="range" id="y" min="1" max="100" value="20">
 
-      investmentPeriod = Math.min(5, Math.max(1, investmentPeriod || 1));
-      investYears.value = investmentPeriod;
-      document.getElementById("yearLabel").textContent = year;
-      error.textContent = "";
+<div class="result">
+<p>Total Wealth After Selected Year</p>
+<div class="big" id="total">₹0</div>
+<hr>
+<div class="row"><span>Total Invested</span><strong id="invested"></strong></div>
+<div class="row"><span>Interest Earned</span><strong id="interest"></strong></div>
+<div class="row"><span>Payments Made</span><strong id="paid"></strong></div>
+<div class="row"><span>Payments Missed</span><strong id="missed"></strong></div>
+<div class="row"><span>Investment Period</span><strong id="duration"></strong></div>
+</div>
 
-      function balance(atYear) {
-        return principal * Math.pow(1 + annualRate / 100, Math.min(atYear, investmentPeriod));
-      }
+<h3>Year-wise Growth</h3>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Year</th>
+<th>Payment</th>
+<th>Deposit</th>
+<th>Total Wealth</th>
+</tr>
+</thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
 
-      const amount = balance(year);
-      if (!Number.isFinite(amount)) {
-        error.textContent = "This projection is too large to display. Try a lower rate or shorter period.";
-        return;
-      }
+</div>
 
-      document.getElementById("final").textContent = money(amount);
-      document.getElementById("initial").textContent = money(principal);
-      document.getElementById("earned").textContent = money(amount - principal);
-      document.getElementById("stopped").textContent = investmentPeriod + (investmentPeriod === 1 ? " year" : " years");
-      const growthPeriod = Math.max(0, year - investmentPeriod);
-      document.getElementById("growth").textContent = growthPeriod + (growthPeriod === 1 ? " year" : " years");
+<script>
+const fmt=n=>"₹"+n.toLocaleString("en-IN",{maximumFractionDigits:2});
 
-      const rows = document.createDocumentFragment();
-      for (let atYear = 1; atYear <= year; atYear += 1) {
-        const row = document.createElement("tr");
-        const label = document.createElement("td");
-        const value = document.createElement("td");
-        label.textContent = "Year " + atYear;
-        value.textContent = money(balance(atYear));
-        row.append(label, value);
-        rows.append(row);
-      }
-      table.replaceChildren(rows);
-    }
+const p=document.getElementById("p");
+const r=document.getElementById("r");
+const d=document.getElementById("d");
+const y=document.getElementById("y");
+const payments=document.getElementById("payments");
 
-    [income, rate, investYears, targetYear].forEach((input) => input.addEventListener("input", calculate));
-    calculate();
-  </script>
+function buildPayments(){
+ let duration=Number(d.value);
+ if(!Number.isInteger(duration)||duration<1||duration>50){
+   d.value=Math.min(50,Math.max(1,Number.isFinite(duration)?duration:1));
+   duration=Number(d.value);
+ }
+
+ let previous={};
+ document.querySelectorAll(".payment input").forEach(el=>{
+   previous[el.value]=el.checked;
+ });
+
+ payments.innerHTML="";
+
+ for(let i=1;i<=duration;i++){
+   let checked=previous[i]===undefined?true:previous[i];
+
+   let div=document.createElement("div");
+   div.className="payment";
+   div.innerHTML=`
+     <input type="checkbox" id="pay${i}" value="${i}" ${checked?"checked":""}>
+     <label for="pay${i}">Year ${i} - Pay</label>
+   `;
+   payments.appendChild(div);
+   div.querySelector("input").addEventListener("change",calculate);
+ }
+ calculate();
+}
+
+function calculate(){
+ let amount=Number(p.value);
+ let rate=Number(r.value)/100;
+ let duration=Number(d.value);
+ let target=Number(y.value);
+
+ if(![amount,rate,duration,target].every(Number.isFinite)||
+    amount<0||rate<0||duration<1||duration>50||
+    !Number.isInteger(duration)){
+   document.getElementById("total").innerText="Invalid input";
+   return;
+ }
+
+ document.getElementById("yl").innerText=target;
+
+ let wealth=0,invested=0,paid=0,missed=0,rows="";
+
+ for(let i=1;i<=target;i++){
+   let deposit=0;
+   let status="—";
+
+   if(i<=duration){
+     let checkbox=document.getElementById("pay"+i);
+     if(checkbox&&checkbox.checked){
+       deposit=amount;
+       invested+=amount;
+       paid++;
+       status="<span class='paid'>Paid</span>";
+     }else{
+       missed++;
+       status="<span class='missed'>Skipped</span>";
+     }
+   }
+
+   // Deposit is made at the beginning of the year.
+   // Existing money also earns interest in skipped years.
+   wealth=(wealth+deposit)*(1+rate);
+
+   rows+=`<tr>
+     <td>Year ${i}</td>
+     <td>${status}</td>
+     <td>${fmt(deposit)}</td>
+     <td>${fmt(wealth)}</td>
+   </tr>`;
+ }
+
+ document.getElementById("total").innerText=fmt(wealth);
+ document.getElementById("invested").innerText=fmt(invested);
+ document.getElementById("interest").innerText=fmt(wealth-invested);
+ document.getElementById("paid").innerText=paid+" Years";
+ document.getElementById("missed").innerText=missed+" Years";
+ document.getElementById("duration").innerText=duration+" Years";
+ document.getElementById("rows").innerHTML=rows;
+}
+
+d.addEventListener("input",buildPayments);
+[p,r,y].forEach(el=>el.addEventListener("input",calculate));
+
+buildPayments();
+</script>
 </body>
 </html>
